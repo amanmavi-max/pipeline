@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Starstell Payout Pipeline</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div>
+          <p class="eyebrow">Payout Pipeline</p>
+          <h1>Starstell Reports</h1>
+        </div>
+
+        <nav class="nav-list" aria-label="Report sections">
+          <a href="#inputs" class="active">Inputs</a>
+          <a href="#settings">Settings</a>
+          <a href="#results">Results</a>
+          <a href="#exports">Exports</a>
+        </nav>
+      </aside>
+
+      <main class="workspace">
+        <section class="topbar">
+          <div>
+            <h2>ASKAQ Follow-Up Workbench</h2>
+            <p>Upload CSV exports, calculate human ASKAQ incentives, and inspect AI ASKAQ repeats.</p>
+          </div>
+          <button id="runPipelineBtn" class="primary-button" type="button">Run Pipeline</button>
+        </section>
+
+        <section id="inputs" class="panel">
+          <div class="section-heading">
+            <h3>Inputs</h3>
+            <p>Use raw exports when available. Raw call/chat data must include <code>created_at</code>.</p>
+          </div>
+
+          <div class="upload-grid">
+            <label class="upload-box">
+              <span>service_booking.csv</span>
+              <input id="serviceBookingFile" type="file" accept=".csv" />
+              <strong id="serviceBookingStatus">Not loaded</strong>
+            </label>
+
+            <label class="upload-box">
+              <span>call_chat_success_data.csv</span>
+              <input id="callChatFile" type="file" accept=".csv" />
+              <strong id="callChatStatus">Not loaded</strong>
+            </label>
+
+            <label class="upload-box">
+              <span>astrologer.csv</span>
+              <input id="astrologerFile" type="file" accept=".csv" />
+              <strong id="astrologerStatus">Not loaded</strong>
+            </label>
+          </div>
+        </section>
+
+        <section id="settings" class="panel">
+          <div class="section-heading">
+            <h3>Settings</h3>
+            <p>Month is applied to follow-up call/chat date for the incentive report.</p>
+          </div>
+
+          <div class="settings-grid">
+            <label>
+              Report month
+              <input id="targetMonth" type="month" />
+            </label>
+
+            <label>
+              Incentive rate
+              <input id="incentiveRate" type="number" min="0" max="1" step="0.01" value="0.10" />
+            </label>
+
+            <label>
+              Incentive base
+              <select id="incentiveBase">
+                <option value="payout">Payout: duration * payout_rate</option>
+                <option value="revenue">Revenue: duration * website_rate</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section id="results" class="panel">
+          <div class="section-heading">
+            <h3>Results</h3>
+            <p id="runStatus">Waiting for CSV uploads.</p>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric">
+              <span>Human ASKAQ Incentive Rows</span>
+              <strong id="incentiveRows">0</strong>
+            </div>
+            <div class="metric">
+              <span>Total Incentive</span>
+              <strong id="totalIncentive">0.00</strong>
+            </div>
+            <div class="metric">
+              <span>AI ASKAQ Rows</span>
+              <strong id="aiRows">0</strong>
+            </div>
+            <div class="metric">
+              <span>AI Repeat Rows</span>
+              <strong id="aiRepeatRows">0</strong>
+            </div>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Result tables">
+            <button class="tab active" data-tab="incentives" type="button">ASKAQ Incentives</button>
+            <button class="tab" data-tab="aiRepeats" type="button">AI ASKAQ Repeats</button>
+          </div>
+
+          <div class="table-wrap active" id="incentivesTableWrap">
+            <table id="incentivesTable"></table>
+          </div>
+
+          <div class="table-wrap" id="aiRepeatsTableWrap">
+            <table id="aiRepeatsTable"></table>
+          </div>
+        </section>
+
+        <section id="exports" class="panel">
+          <div class="section-heading">
+            <h3>Exports</h3>
+            <p>Exports download as CSV files from the browser.</p>
+          </div>
+
+          <div class="actions">
+            <button id="downloadIncentivesBtn" type="button">Download ASKAQ Incentives CSV</button>
+            <button id="downloadAiRepeatsBtn" type="button">Download AI Repeats CSV</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
